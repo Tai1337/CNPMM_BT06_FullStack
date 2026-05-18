@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { useProductFilter } from '../hooks/useProductFilter';
 import SearchBar from '../components/search/SearchBar';
 import FilterSidebar from '../components/search/FilterSidebar';
-import Pagination from '../components/search/Pagination';
 import ProductCard from '../components/product/ProductCard';
 import SkeletonCard from '../components/product/SkeletonCard';
 
@@ -11,20 +10,45 @@ const ProductList = () => {
   const { searchParams, updateParam, setSearchParams, ...filters } = useProductFilter();
   const [data, setData] = useState({ products: [], pagination: {}, filters: {} });
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  
+  const observer = useRef();
+  const lastProductElementRef = useCallback(node => {
+    if (loading || loadingMore) return;
+    if (observer.current) observer.current.disconnect();
+    
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && data.pagination.page < data.pagination.totalPages) {
+        updateParam('page', data.pagination.page + 1);
+      }
+    });
+    
+    if (node) observer.current.observe(node);
+  }, [loading, loadingMore, data.pagination, updateParam]);
 
   useEffect(() => {
     const fetchProducts = async () => {
-      setLoading(true);
+      const isPageOne = filters.page === 1;
+      if (isPageOne) setLoading(true);
+      else setLoadingMore(true);
+      
       try {
         const queryParams = searchParams.toString();
         const res = await axios.get(`http://localhost:8080/api/v1/products?${queryParams}`);
         if (res.data && res.data.data) {
-          setData(res.data.data);
+          setData(prev => {
+            if (isPageOne) return res.data.data;
+            return {
+              ...res.data.data,
+              products: [...prev.products, ...res.data.data.products]
+            };
+          });
         }
       } catch (error) {
         console.error('Error fetching products:', error);
       } finally {
-        setLoading(false);
+        if (isPageOne) setLoading(false);
+        else setLoadingMore(false);
       }
     };
     
@@ -109,16 +133,30 @@ const ProductList = () => {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6 mt-4">
-              {products.map(p => <ProductCard key={p._id} product={p} />)}
+              {products.map((p, index) => {
+                if (products.length === index + 1) {
+                  return (
+                    <div ref={lastProductElementRef} key={p._id}>
+                      <ProductCard product={p} />
+                    </div>
+                  );
+                } else {
+                  return <ProductCard key={p._id} product={p} />;
+                }
+              })}
             </div>
           )}
 
-          {pagination.totalPages > 1 && (
-            <Pagination 
-              currentPage={pagination.page} 
-              totalPages={pagination.totalPages} 
-              onPageChange={page => updateParam('page', page)} 
-            />
+          {loadingMore && (
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6 mt-6">
+              {Array(4).fill(0).map((_, i) => <SkeletonCard key={`more-${i}`} />)}
+            </div>
+          )}
+          
+          {!loadingMore && pagination.page >= pagination.totalPages && products.length > 0 && (
+            <div className="text-center mt-8 text-gray-500">
+              Bạn đã xem hết sản phẩm.
+            </div>
           )}
         </div>
       </div>

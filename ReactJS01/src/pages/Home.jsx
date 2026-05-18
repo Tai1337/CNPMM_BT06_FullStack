@@ -10,20 +10,23 @@ const Home = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [newProducts, setNewProducts] = useState([]);
   const [bestSellers, setBestSellers] = useState([]);
+  const [mostViewed, setMostViewed] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cats, feat, newP, best] = await Promise.all([
+        const [cats, feat, newP, best, viewed] = await Promise.all([
           axios.get('http://localhost:8080/api/v1/categories'),
           axios.get('http://localhost:8080/api/v1/products/featured'),
           axios.get('http://localhost:8080/api/v1/products/new'),
-          axios.get('http://localhost:8080/api/v1/products/bestseller')
+          axios.get('http://localhost:8080/api/v1/products/bestseller'),
+          axios.get('http://localhost:8080/api/v1/products/most-viewed')
         ]);
         if (cats.data.data) setCategories(cats.data.data);
         if (feat.data.data) setFeaturedProducts(feat.data.data);
         if (newP.data.data) setNewProducts(newP.data.data);
         if (best.data.data) setBestSellers(best.data.data);
+        if (viewed.data.data) setMostViewed(viewed.data.data);
       } catch (error) {
         console.error('Error fetching home data:', error);
       }
@@ -119,18 +122,49 @@ const Home = () => {
             <h2 className="text-2xl font-bold text-gray-800">🏆 Bán chạy nhất</h2>
             <Link to="/products?sortBy=bestseller" className="text-primary hover:underline font-medium">Xem tất cả</Link>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {bestSellers.length > 0 && (
-              <>
-                <div className="lg:col-span-2">
-                  <ProductCard product={bestSellers[0]} />
-                </div>
-                <div className="lg:col-span-2 grid grid-cols-2 gap-6">
-                  {bestSellers.slice(1, 5).map(p => <ProductCard key={p._id} product={p} />)}
-                </div>
-              </>
-            )}
+          <Swiper 
+            modules={[Pagination]}
+            pagination={{ clickable: true }}
+            slidesPerView={2} 
+            spaceBetween={16}
+            breakpoints={{
+              640: { slidesPerView: 2, spaceBetween: 20 },
+              768: { slidesPerView: 3, spaceBetween: 24 },
+              1024: { slidesPerView: 4, spaceBetween: 24 },
+            }}
+            className="pb-12"
+          >
+            {bestSellers.map(p => (
+              <SwiperSlide key={p._id}>
+                <ProductCard product={p} />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </section>
+
+        {/* 1.7 Xem nhiều nhất */}
+        <section>
+          <div className="flex justify-between items-end mb-6">
+            <h2 className="text-2xl font-bold text-gray-800">🔥 Xem nhiều nhất</h2>
           </div>
+          <Swiper 
+            modules={[Pagination]}
+            pagination={{ clickable: true }}
+            slidesPerView={2} 
+            spaceBetween={16}
+            breakpoints={{
+              640: { slidesPerView: 2, spaceBetween: 20 },
+              768: { slidesPerView: 3, spaceBetween: 24 },
+              1024: { slidesPerView: 4, spaceBetween: 24 },
+            }}
+            className="pb-12"
+          >
+            {mostViewed.map(p => (
+              <SwiperSlide key={p._id}>
+                <ProductCard product={p} />
+              </SwiperSlide>
+            ))}
+          </Swiper>
         </section>
       </div>
     </div>

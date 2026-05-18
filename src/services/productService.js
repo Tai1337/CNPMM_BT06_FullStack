@@ -21,7 +21,16 @@ export const getNewProducts = async () => {
 
 export const getBestSellerProducts = async () => {
   try {
-    const products = await Product.find({ isActive: true }).sort({ sold: -1 }).limit(5).populate('categoryId');
+    const products = await Product.find({ isActive: true }).sort({ sold: -1 }).limit(10).populate('categoryId');
+    return { errCode: 0, data: products };
+  } catch (error) {
+    return { errCode: -1, message: error.message };
+  }
+};
+
+export const getMostViewedProducts = async () => {
+  try {
+    const products = await Product.find({ isActive: true }).sort({ views: -1 }).limit(10).populate('categoryId');
     return { errCode: 0, data: products };
   } catch (error) {
     return { errCode: -1, message: error.message };

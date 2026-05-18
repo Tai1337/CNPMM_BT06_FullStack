@@ -16,6 +16,7 @@ const productSchema = new mongoose.Schema({
   salePrice: { type: Number },
   stock: { type: Number },
   sold: { type: Number, default: 0 },
+  views: { type: Number, default: 0 },
   brand: { type: String },
   tags: { type: String },
   isFeatured: { type: Boolean, default: false },

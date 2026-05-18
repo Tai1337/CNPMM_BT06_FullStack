@@ -15,6 +15,11 @@ export const getBestSellerProducts = async (req, res) => {
   res.status(result.errCode === 0 ? 200 : 500).json(result);
 };
 
+export const getMostViewedProducts = async (req, res) => {
+  const result = await productService.getMostViewedProducts();
+  res.status(result.errCode === 0 ? 200 : 500).json(result);
+};
+
 export const getProductDetail = async (req, res) => {
   const result = await productService.getProductBySlug(req.params.slug);
   res.status(result.errCode === 0 ? 200 : (result.errCode === 1 ? 404 : 500)).json(result);

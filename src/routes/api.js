@@ -20,6 +20,7 @@ router.get('/categories', categoryController.getCategories);
 router.get('/products/featured', productController.getFeaturedProducts);
 router.get('/products/new', productController.getNewProducts);
 router.get('/products/bestseller', productController.getBestSellerProducts);
+router.get('/products/most-viewed', productController.getMostViewedProducts);
 router.get('/products', productController.searchProducts);
 router.get('/products/:slug', productController.getProductDetail);
 router.get('/products/:id/related', productController.getRelatedProducts);
