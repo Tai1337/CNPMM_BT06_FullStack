@@ -4,6 +4,10 @@ import App from './App';
 import { AuthProvider } from './components/context/AuthContext';
 import 'antd/dist/reset.css';
 import './styles/global.css';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import 'swiper/css/thumbs';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
