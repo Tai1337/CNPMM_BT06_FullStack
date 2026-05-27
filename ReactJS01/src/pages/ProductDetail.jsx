@@ -14,6 +14,8 @@ const ProductDetail = () => {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
+  const [addingToCart, setAddingToCart] = useState(false);
+  const token = localStorage.getItem('token');
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -47,6 +49,28 @@ const ProductDetail = () => {
   if (!product) return null;
 
   const images = [{ imageUrl: product.thumbnail, id: 'thumb' }, ...(product.images || [])];
+
+  const handleAddToCart = async () => {
+    if (!token) return navigate('/login');
+    setAddingToCart(true);
+    try {
+      await axios.post('http://localhost:8080/api/v1/cart', {
+        productId: product._id,
+        quantity: qty
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      alert('Đã thêm vào giỏ hàng!');
+    } catch (err) {
+      alert(err.response?.data?.message || 'Có lỗi xảy ra');
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (!token) return navigate('/login');
+    await handleAddToCart();
+    navigate('/cart');
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 bg-white min-h-screen">
@@ -170,11 +194,15 @@ const ProductDetail = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <button disabled={product.stock === 0}
+            <button 
+              disabled={product.stock === 0 || addingToCart}
+              onClick={handleAddToCart}
               className="flex-1 bg-primary text-white py-4 rounded-xl font-bold text-lg hover:bg-primary/90 transition shadow-lg shadow-primary/30 disabled:opacity-50 disabled:shadow-none">
-              🛒 Thêm vào giỏ hàng
+              {addingToCart ? 'Đang thêm...' : '🛒 Thêm vào giỏ hàng'}
             </button>
-            <button disabled={product.stock === 0}
+            <button 
+              disabled={product.stock === 0 || addingToCart}
+              onClick={handleBuyNow}
               className="flex-1 border-2 border-primary text-primary py-4 rounded-xl font-bold text-lg hover:bg-primary/5 transition disabled:opacity-50">
               ⚡ Mua ngay
             </button>

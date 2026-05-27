@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -29,7 +29,8 @@ const Header = () => {
           <Link to="/home" className="hover:text-primary transition">Trang chủ</Link>
           <Link to="/products" className="hover:text-primary transition">Sản phẩm</Link>
           <Link to="/products?isFeatured=true" className="hover:text-primary transition">Khuyến mãi</Link>
-          <Link to="/contact" className="hover:text-primary transition">Liên hệ</Link>
+          <Link to="/cart" className="hover:text-primary transition">Giỏ hàng</Link>
+          <Link to="/orders" className="hover:text-primary transition">Đơn hàng</Link>
         </nav>
 
         <div className="flex items-center gap-4">
@@ -43,6 +44,12 @@ const Header = () => {
             />
             <button type="submit" className="text-gray-500 hover:text-primary">🔍</button>
           </form>
+
+          {user && (
+            <Link to="/cart" className="text-gray-600 hover:text-primary transition relative text-xl">
+              🛒
+            </Link>
+          )}
 
           {user ? (
             <div className="relative">
